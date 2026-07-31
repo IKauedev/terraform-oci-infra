@@ -1,0 +1,6 @@
+# Copie este arquivo para backend.hcl (ja ignorado pelo git) e preencha com os
+# valores do bucket de state do ambiente prod. Na esteira de CI/CD esses mesmos
+# valores sao gerados a partir dos GitHub Secrets.
+bucket   = "terraform-state-prod"
+region   = "sa-saopaulo-1"
+endpoint = "https://<namespace>.compat.objectstorage.sa-saopaulo-1.oraclecloud.com"

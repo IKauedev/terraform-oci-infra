@@ -1,0 +1,25 @@
+# Copie este arquivo para terraform.tfvars (ja ignorado pelo git) para uso local.
+# Na esteira de CI/CD estes valores sao injetados via TF_VAR_* a partir dos
+# GitHub Secrets do Environment "prod" (protegido com aprovacao manual) -
+# nunca commite valores reais aqui.
+
+tenancy_ocid  = "ocid1.tenancy.oc1..xxxxxxxx"
+user_ocid     = "ocid1.user.oc1..xxxxxxxx"
+fingerprint   = "xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx"
+private_key   = "-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----"
+region        = "sa-saopaulo-1"
+ci_user_ocid  = "ocid1.user.oc1..xxxxxxxx"
+
+availability_domain = "AbCd:SA-SAOPAULO-1-AD-1"
+
+vcn_cidr             = "10.30.0.0/16"
+public_subnet_cidr   = "10.30.0.0/24"
+private_subnet_cidr  = "10.30.1.0/24"
+
+compute_image_id  = "ocid1.image.oc1.sa-saopaulo-1.xxxxxxxx"
+oke_node_image_id = "ocid1.image.oc1.sa-saopaulo-1.xxxxxxxx"
+ssh_public_key    = "ssh-rsa AAAA...seu-usuario"
+
+db_admin_password = "TrocarEstaSenha#123"
+
+storage_bucket_name = "app-artifacts"

@@ -1,0 +1,70 @@
+name: Terraform (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: "Nome do GitHub Environment (dev, hml, prod)"
+        required: true
+        type: string
+      working_directory:
+        description: "Diretorio raiz do ambiente Terraform (ex: environments/dev)"
+        required: true
+        type: string
+      apply:
+        description: "Se true, executa terraform apply apos o plan. Se false, executa apenas o plan"
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  terraform:
+    name: ${{ inputs.apply && 'Apply' || 'Plan' }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    defaults:
+      run:
+        working-directory: ${{ inputs.working_directory }}
+    env:
+      TF_VAR_tenancy_ocid: ${{ secrets.TENANCY_OCID }}
+      TF_VAR_user_ocid: ${{ secrets.USER_OCID }}
+      TF_VAR_fingerprint: ${{ secrets.FINGERPRINT }}
+      TF_VAR_private_key: ${{ secrets.PRIVATE_KEY }}
+      TF_VAR_region: ${{ secrets.OCI_REGION }}
+      TF_VAR_ci_user_ocid: ${{ secrets.CI_USER_OCID }}
+      TF_VAR_availability_domain: ${{ secrets.AVAILABILITY_DOMAIN }}
+      TF_VAR_compute_image_id: ${{ secrets.COMPUTE_IMAGE_ID }}
+      TF_VAR_oke_node_image_id: ${{ secrets.OKE_NODE_IMAGE_ID }}
+      TF_VAR_ssh_public_key: ${{ secrets.SSH_PUBLIC_KEY }}
+      TF_VAR_db_admin_password: ${{ secrets.DB_ADMIN_PASSWORD }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.TF_BACKEND_ACCESS_KEY }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.TF_BACKEND_SECRET_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.7.5"
+
+      - name: Terraform fmt
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Init
+        run: |
+          terraform init \
+            -backend-config="bucket=${{ secrets.TF_STATE_BUCKET }}" \
+            -backend-config="region=${{ secrets.OCI_REGION }}" \
+            -backend-config="endpoint=https://${{ secrets.TF_STATE_NAMESPACE }}.compat.objectstorage.${{ secrets.OCI_REGION }}.oraclecloud.com"
+
+      - name: Terraform Validate
+        run: terraform validate
+
+      - name: Terraform Plan
+        id: plan
+        run: terraform plan -input=false -out=tfplan
+
+      - name: Terraform Apply
+        if: inputs.apply
+        run: terraform apply -input=false -auto-approve tfplan

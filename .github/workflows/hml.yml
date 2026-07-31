@@ -1,0 +1,27 @@
+name: Deploy - hml
+
+# Esteira do ambiente de homologacao: aplica automaticamente a cada push
+# em main que altere o ambiente hml ou algum modulo compartilhado.
+# Configure regras de protecao no GitHub Environment "hml" caso queira
+# exigir aprovacao manual antes do apply.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "environments/hml/**"
+      - "modules/**"
+  workflow_dispatch: {}
+
+concurrency:
+  group: terraform-hml
+  cancel-in-progress: false
+
+jobs:
+  deploy-hml:
+    uses: ./.github/workflows/terraform.yml
+    with:
+      environment: hml
+      working_directory: environments/hml
+      apply: true
+    secrets: inherit

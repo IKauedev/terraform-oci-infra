@@ -1,0 +1,69 @@
+name: PR Validation
+
+# Esteira executada em pull requests: detecta quais ambientes foram alterados
+# e roda "terraform plan" (sem apply) apenas para esses ambientes.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "environments/**"
+      - "modules/**"
+
+concurrency:
+  group: pr-validate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      dev: ${{ steps.filter.outputs.dev }}
+      hml: ${{ steps.filter.outputs.hml }}
+      prod: ${{ steps.filter.outputs.prod }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            dev:
+              - 'environments/dev/**'
+              - 'modules/**'
+            hml:
+              - 'environments/hml/**'
+              - 'modules/**'
+            prod:
+              - 'environments/prod/**'
+              - 'modules/**'
+
+  plan-dev:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.dev == 'true'
+    uses: ./.github/workflows/terraform.yml
+    with:
+      environment: dev
+      working_directory: environments/dev
+      apply: false
+    secrets: inherit
+
+  plan-hml:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.hml == 'true'
+    uses: ./.github/workflows/terraform.yml
+    with:
+      environment: hml
+      working_directory: environments/hml
+      apply: false
+    secrets: inherit
+
+  plan-prod:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.prod == 'true'
+    uses: ./.github/workflows/terraform.yml
+    with:
+      environment: prod
+      working_directory: environments/prod
+      apply: false
+    secrets: inherit

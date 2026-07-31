@@ -1,0 +1,25 @@
+name: Deploy - dev
+
+# Esteira do ambiente de desenvolvimento: aplica automaticamente a cada push
+# em main que altere o ambiente dev ou algum modulo compartilhado.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "environments/dev/**"
+      - "modules/**"
+  workflow_dispatch: {}
+
+concurrency:
+  group: terraform-dev
+  cancel-in-progress: false
+
+jobs:
+  deploy-dev:
+    uses: ./.github/workflows/terraform.yml
+    with:
+      environment: dev
+      working_directory: environments/dev
+      apply: true
+    secrets: inherit

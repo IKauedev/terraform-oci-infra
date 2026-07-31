@@ -1,0 +1,27 @@
+name: Deploy - prod
+
+# Esteira do ambiente de producao: aplica a cada push em main que altere o
+# ambiente prod ou algum modulo compartilhado. O job referencia o GitHub
+# Environment "prod" - configure ali um required reviewer para que o apply
+# fique bloqueado ate aprovacao manual (Settings > Environments > prod).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "environments/prod/**"
+      - "modules/**"
+  workflow_dispatch: {}
+
+concurrency:
+  group: terraform-prod
+  cancel-in-progress: false
+
+jobs:
+  deploy-prod:
+    uses: ./.github/workflows/terraform.yml
+    with:
+      environment: prod
+      working_directory: environments/prod
+      apply: true
+    secrets: inherit
